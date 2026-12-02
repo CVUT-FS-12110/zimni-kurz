@@ -86,7 +86,7 @@ window.LEKCE = [
   {
     nazev: 'Lekce 11 — Doprava pomocí skluzavky',
     popis: 'Dimenzujte rozměry a charakteristické vlastnosti skluzavky, aby jste doručili balíček do žádané pozice',
-    soubor: 'ulohy/11-skluzavka.html',
+    soubor: 'ulohy/11-skluzavka2.html',
     verejna: false,
     tema: 'Skluzavka jako dopravník',
     okruh: 'mechanika'
