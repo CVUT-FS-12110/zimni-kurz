@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamery pro sledování – Zimní kurz</title>
+<link rel="stylesheet" href="../assets/css/styl.css">
+<style>
+  .krok { margin: 1.5rem 0; padding: 1rem; border: 2px solid var(--ram-silny); border-radius: var(--radius); background: var(--pozadi-panel); }
+  .krok h3 { margin-top: 0; }
+  .ovladani { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem 1.2rem; }
+  .udaje { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5rem; margin: .8rem 0; }
+  .udaj { padding: .6rem; background: var(--pozadi); border: 1px solid var(--ram); border-radius: var(--radius); }
+  .udaj span, .udaj strong { display: block; }
+  .udaj strong { font-variant-numeric: tabular-nums; }
+  .schema { display: block; width: 100%; height: auto; background: var(--pozadi); border: 1px solid var(--ram); border-radius: var(--radius); }
+  .schema text { fill: var(--text); font: 16px "Segoe UI", system-ui, sans-serif; }
+  .schema .jemny { fill: var(--text-slaby); font-size: 13px; }
+  .schema .cara { stroke: var(--text-slaby); stroke-width: 2; fill: none; }
+  .tabulka { width: 100%; border-collapse: collapse; margin: .8rem 0; }
+  .tabulka th, .tabulka td { border: 1px solid var(--ram); padding: .4rem .6rem; text-align: left; }
+  .tabulka-ram { overflow-x: auto; }
+  .rovnice { white-space: pre-line; overflow-wrap: anywhere; padding: .7rem 1rem; border: 1px solid var(--ram); background: var(--pozadi-panel); font: .95rem/1.8 ui-monospace, Consolas, monospace; }
+  .platno-ram { aspect-ratio: 3 / 1; }
+  .stav { min-height: 2.8rem; }
+  h4 { margin-bottom: .4rem; }
+  .poznamka a&nbsp;{ overflow-wrap: anywhere; }
+  @media(max-width: 540px) { .krok { padding: .6rem; } .platno-ram { aspect-ratio: 1.7 / 1; } }
+  .rozbor-obrazek { margin: 1rem 0 1.4rem; }
+  .rozbor-obrazek figcaption { margin-top: .5rem; color: var(--text-slaby); font-size: .9rem; }
+  .predmety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+  .predmet { display: flex; flex-direction: column; padding: .8rem 1rem; border: 2px solid var(--ram); border-radius: var(--radius); background: var(--pozadi-panel); }
+  .predmet h3 { margin: .1rem 0 .4rem; font-size: 1.05rem; }
+  .predmet p { margin: 0; }
+  .predmet .predmet-odkaz { margin-top: auto; padding-top: .6rem; }
+</style>
+</head>
+<body>
+<main class="stranka">
+  <a class="zpet" href="../index.html">← Zpět na rozcestník</a>
+  <p class="pod-nadpisem">Lekce 8 – Kamera kontroluje zásilku</p>
+  <h1>Kamery pro sledování: senzor a&nbsp;objektiv</h1>
+  <section class="sekce">
+    <h2>1. Balíček je v&nbsp;záběru. Půjde přečíst jeho označení?</h2>
+    <p class="uvod">Nad dopravníkem má kamera sledovat balíčky a&nbsp;rozlišit jemné pruhy na jejich označení. Potřebuje zachytit celý balíček, ale zároveň dost detailů. Vyšší zásilka se navíc dostane blíž k&nbsp;objektivu a&nbsp;může být rozostřená, přestože spodní část obrazu vypadá dobře.</p>
+    <svg class="schema" viewBox="0 0 720 280" role="img" aria-label="Kamera s objektivem a senzorem nad balíčkem. Záběr musí pokrýt šířku 300 milimetrů a rozlišit pruhy na označení.">
+      <path d="M70 238 H650" stroke="var(--text)" stroke-width="18"/>
+      <path d="M360 76 L125 230 H595 Z" fill="var(--pozadi-zvyraz)" stroke="var(--akcent)" stroke-width="2"/>
+      <rect x="205" y="166" width="310" height="62" rx="4" fill="var(--shluk-4)" stroke="var(--text)" stroke-width="2"/>
+      <rect x="315" y="176" width="95" height="34" fill="var(--pozadi)"/>
+      <path d="M325 181 V205 M337 181 V205 M349 181 V205 M361 181 V205 M373 181 V205 M385 181 V205 M397 181 V205" stroke="var(--text)" stroke-width="6"/>
+      <rect x="325" y="18" width="70" height="45" rx="4" fill="var(--pozadi-panel)" stroke="var(--text)" stroke-width="2"/>
+      <path d="M337 31 H383" stroke="var(--shluk-5)" stroke-width="5"/>
+      <ellipse cx="360" cy="74" rx="24" ry="9" fill="var(--shluk-1)" stroke="var(--text)" stroke-width="2"/>
+      <text x="420" y="36">senzor – zaznamenává obraz</text><path class="cara" d="M410 33 H386"/>
+      <text x="420" y="78">objektiv – vytváří obraz</text><path class="cara" d="M410 75 H385"/>
+      <text x="62" y="137">zorné pole</text><text x="432" y="151">jemný detail</text>
+      <path class="cara" d="M205 254 H515 M205 247 V261 M515 247 V261"/>
+      <text x="310" y="276">šířka 300&nbsp;mm</text>
+    </svg>
+    <p><strong>Senzor</strong> je plocha složená ze světlocitlivých pixelů. <strong>Objektiv</strong> na ni promítá obraz. Jejich výběr spolu souvisí: rozměry senzoru rozhodují, jak velkou část obrazu zachytíme, počet pixelů určuje, jak hustě jej změříme. Začneme záběrem, přidáme zaostření a&nbsp;nakonec zkusíme rozlišit jemné pruhy.</p>
+    <p class="poznamka">Rozměry a&nbsp;rozlišení senzorů A–C vycházejí ze skutečných údajů. U&nbsp;senzoru A používáme výřez snímané plochy. Šířka balíčku v&nbsp;ukázkách je 300&nbsp;mm.</p>
+  </section>
+
+  <section aria-labelledby="ukazky">
+    <h2 id="ukazky">2. Vyberte senzor a&nbsp;sledujte obraz</h2>
+    <p>Každá ukázka má vlastní nastavení. Změna vstupů i&nbsp;Reset platí pouze pro danou ukázku.</p>
+    <div class="krok">
+      <h3>2.1 Kolik světa se vejde na senzor?</h3>
+      <p class="sekce"><strong>Zorné pole W</strong> je zde šířka snímané oblasti v&nbsp;rovině, na kterou je zaostřeno. <strong>Absolutní hodnota zvětšení |β|</strong> udává poměr velikosti obrazu na senzoru k&nbsp;velikosti předmětu. <strong>Obrazová ohnisková vzdálenost f′</strong> charakterizuje objektiv. Při&nbsp;stejné vzdálenosti delší ohnisko zvětší obraz a&nbsp;zúží záběr.</p>
+      <div class="ovladani">
+        <div class="ovladac"><label for="senzor">Senzor</label><select id="senzor"><option value="0">A – 6,72 × 4,20&nbsp;mm (1920 × 1200 px)</option><option value="1">B – 4,22 × 2,82&nbsp;mm (1920 × 1280 px)</option><option value="2">C – 5,70 × 4,28&nbsp;mm (2592 × 1944 px)</option></select></div>
+        <div class="ovladac"><label for="f">Obrazová ohnisková vzdálenost f′ <output id="f-hodnota"></output></label><input id="f" type="range" min="8" max="50" step="1" value="16"></div>
+        <div class="ovladac"><label for="a0">Vzdálenost zaostřené roviny |p₀| <output id="a0-hodnota"></output></label><input id="a0" type="range" min="400" max="2000" step="10" value="800"></div>
+      </div>
+      <svg class="schema" viewBox="0 0 760 240" role="img" aria-label="Snímaná oblast kolem balíčku širokého 300 milimetrů. Hranice záběru se mění s objektivem a senzorem.">
+        <text x="22" y="28">Pohled na zaostřenou rovinu</text>
+        <rect x="60" y="68" width="640" height="110" fill="var(--pozadi-panel)"/>
+        <rect id="zaber" x="180" y="54" width="400" height="138" fill="var(--pozadi-zvyraz)" stroke="var(--akcent)" stroke-width="3" stroke-dasharray="8 4"/>
+        <rect x="260" y="85" width="240" height="76" fill="var(--shluk-4)" stroke="var(--text)" stroke-width="2"/>
+        <text x="305" y="128">balíček 300&nbsp;mm</text>
+        <text x="22" y="222" id="zaber-popis"></text>
+      </svg>
+      <div class="udaje">
+        <div class="udaj"><span>Zorné pole W × H</span><strong id="fov"></strong></div>
+        <div class="udaj"><span>Zvětšení |β|</span><strong id="zvetseni"></strong></div>
+        <div class="udaj"><span>Obrazová vzdálenost p₀′</span><strong id="obraz"></strong></div>
+        <div class="udaj"><span>Rozteč pixelů dₚ</span><strong id="pixel"></strong></div>
+      </div>
+      <p class="stav" id="zaber-stav" aria-live="polite"></p>
+      <p class="poznamka">Obdélník ukazuje šířku záběru. Velmi široký záběr přesahuje kresbu. Vzdálenost k&nbsp;zaostřené rovině měříme od středu tenké čočky.</p>
+      <button type="button" class="akce" id="zaber-reset">Reset ukázky</button>
+      <h4>Co si zkuste</h4>
+      <ul class="sekce"><li>Porovnejte A&nbsp;a&nbsp;B bez změny objektivu. Co se změní na záběru a&nbsp;rozteči pixelů, když mají oba stejný počet pixelů na šířku?</li><li>Porovnejte A&nbsp;a&nbsp;C. Který senzor má širší záběr a&nbsp;který má více pixelů na šířku?</li><li>Zvolte A&nbsp;a&nbsp;zvětšujte f′. Najděte mez, kdy už celý balíček nezachytíte.</li></ul>
+    </div>
+
+    <div class="krok">
+      <h3>2.2 Jak hluboká oblast zůstane dostatečně ostrá?</h3>
+      <p class="sekce">Objektiv je zaostřený na rovinu ve vzdálenosti |p₀|. Nyní měňte vzdálenost sledovaného detailu |p|. <strong>Clonové číslo N = f′/D</strong> porovnává ohnisko s&nbsp;průměrem otvoru D. Vyšší N znamená menší otvor: rozostření roste se vzdáleností od zaostřené roviny pomaleji, ale projde méně světla.</p>
+      <div class="ovladani">
+        <div class="ovladac"><label for="ostrost-senzor">Senzor</label><select id="ostrost-senzor"><option value="0">A – 6,72 × 4,20&nbsp;mm (1920 × 1200 px)</option><option value="1">B – 4,22 × 2,82&nbsp;mm (1920 × 1280 px)</option><option value="2">C – 5,70 × 4,28&nbsp;mm (2592 × 1944 px)</option></select></div>
+        <div class="ovladac"><label for="ostrost-f">Obrazová ohnisková vzdálenost f′ <output id="ostrost-f-hodnota"></output></label><input id="ostrost-f" type="range" min="8" max="50" step="1" value="16"></div>
+        <div class="ovladac"><label for="ostrost-a0">Vzdálenost zaostřené roviny |p₀| <output id="ostrost-a0-hodnota"></output></label><input id="ostrost-a0" type="range" min="400" max="2000" step="10" value="800"></div>
+        <div class="ovladac"><label for="ostrost-a">Vzdálenost sledovaného detailu |p| <output id="ostrost-a-hodnota"></output></label><input id="ostrost-a" type="range" min="400" max="2000" step="10" value="800"></div>
+        <div class="ovladac"><label for="ostrost-velikost">Velikost detailu <output id="ostrost-velikost-hodnota" for="ostrost-velikost"></output></label><input id="ostrost-velikost" type="range" min="1" max="100" step="1" value="1"></div>
+        <div class="ovladac"><label for="ostrost-clona">Clonové číslo N</label><select id="ostrost-clona"><option>1.4</option><option>2</option><option>2.8</option><option selected>4</option><option>5.6</option><option>8</option><option>11</option><option>16</option><option>22</option></select></div>
+      </div>
+      <svg class="schema" viewBox="0 0 760 140" role="img" aria-label="Rozsah geometrické hloubky ostrosti, zaostřená rovina a poloha sledovaného detailu">
+        <text x="28" y="26">Vzdálenost od čočky [mm] – zobrazeno 400 až 2000&nbsp;mm</text>
+        <path d="M40 77 H720" class="cara"/>
+        <rect id="dof-pas" x="100" y="57" width="100" height="40" fill="var(--pozadi-zvyraz)" stroke="var(--shluk-3)" stroke-width="2"/>
+        <path id="dof-fokus" d="M210 43 V107" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle id="dof-detail" cx="210" cy="77" r="0.2125" fill="var(--shluk-2)"/>
+        <path id="dof-ukazatel" d="M-5 -14 L0 -7 L5 -14" transform="translate(210 76.7875)" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <text x="40" y="124">400</text><text x="680" y="124">2000</text>
+      </svg>
+      <p class="poznamka">Obdélník vyznačuje geometrickou hloubku ostrosti, přerušovaná čára zaostřenou rovinu ve vzdálenosti |p₀|. Šipka ukazuje polohu detailu. Průměr kroužku odpovídá velikosti detailu v&nbsp;měřítku osy, takže u&nbsp;malých detailů může kroužek zaniknout. Hranice hloubky ostrosti odpovídají rozostření c o&nbsp;průměru dvou pixelů.</p>
+      <div class="udaje">
+        <div class="udaj"><span>Geometrická hloubka ostrosti</span><strong id="dof"></strong></div>
+        <div class="udaj"><span>Průměr otvoru D</span><strong id="otvor"></strong></div>
+        <div class="udaj"><span>Velikost obrazu detailu na senzoru</span><strong id="ostrost-obraz-detailu"></strong></div>
+        <div class="udaj"><span>Rozostření c na senzoru</span><strong id="rozostreni"></strong></div>
+        <div class="udaj"><span>Relativní osvětlení proti N = 4 při&nbsp;stejném zaostření</span><strong id="svetlo"></strong></div>
+      </div>
+      <p class="stav" id="ostrost-stav" aria-live="polite"></p>
+      <button type="button" class="akce" id="ostrost-reset">Reset ukázky</button>
+      <h4>Co si zkuste</h4>
+      <ul class="sekce"><li>Při&nbsp;|p₀| = 800&nbsp;mm posuňte detail na 900&nbsp;mm. Porovnejte N = 2 a&nbsp;N = 16.</li><li>Vraťte detail do zaostřené roviny. Proč geometrické rozostření zmizí bez ohledu na clonu?</li><li>Porovnejte A&nbsp;a&nbsp;C. Přísnější požadavek daný menšími pixely zmenší zde vypočtenou hloubku ostrosti.</li><li>Při stejné vzdálenosti zvětšete detail z&nbsp;1&nbsp;mm na 10&nbsp;mm. Jak se změní velikost jeho obrazu v&nbsp;pixelech a&nbsp;průměr rozostření?</li></ul>
+    </div>
+
+    <div class="krok">
+      <h3>2.3 Více pixelů ještě neznamená čitelný detail</h3>
+      <p class="sekce"><strong>Rozlišení senzoru</strong> udává počet pixelů. Rozlišovací schopnost celé kamery ale závisí i&nbsp;na objektivu a&nbsp;kontrastu. Sledujeme plynule se střídající světlé a&nbsp;tmavé pruhy: <strong>perioda T</strong> je šířka jednoho světlého a&nbsp;jednoho tmavého pruhu dohromady. <strong>Kontrast C</strong> vyjadřuje rozdíl mezi jejich jasem.</p>
+      <div class="ovladani">
+        <div class="ovladac"><label for="detail-senzor">Senzor</label><select id="detail-senzor"><option value="0">A – 6,72 × 4,20&nbsp;mm (1920 × 1200 px)</option><option value="1">B – 4,22 × 2,82&nbsp;mm (1920 × 1280 px)</option><option value="2">C – 5,70 × 4,28&nbsp;mm (2592 × 1944 px)</option></select></div>
+        <div class="ovladac"><label for="detail-f">Obrazová ohnisková vzdálenost f′ <output id="detail-f-hodnota"></output></label><input id="detail-f" type="range" min="8" max="50" step="1" value="16"></div>
+        <div class="ovladac"><label for="detail-a0">Vzdálenost zaostřené roviny |p₀| <output id="detail-a0-hodnota"></output></label><input id="detail-a0" type="range" min="400" max="2000" step="10" value="800"></div>
+        <div class="ovladac"><label for="detail-a">Vzdálenost sledovaného detailu |p| <output id="detail-a-hodnota"></output></label><input id="detail-a" type="range" min="400" max="2000" step="10" value="800"></div>
+        <div class="ovladac"><label for="detail-clona">Clonové číslo N</label><select id="detail-clona"><option>1.4</option><option>2</option><option>2.8</option><option selected>4</option><option>5.6</option><option>8</option><option>11</option><option>16</option><option>22</option></select></div>
+        <div class="ovladac"><label for="detail-perioda">Perioda na předmětu T <output id="detail-perioda-hodnota"></output></label><input id="detail-perioda" type="range" min="0.5" max="5" step="0.1" value="1"></div>
+        <div class="ovladac"><label for="detail-kontrast">Kontrast předlohy C₀ <output id="detail-kontrast-hodnota"></output></label><input id="detail-kontrast" type="range" min="0.05" max="1" step="0.05" value="0.8"></div>
+        <div class="ovladac"><label for="detail-faze">Posun předlohy φ <output id="detail-faze-hodnota"></output></label><input id="detail-faze" type="range" min="0" max="1" step="0.05" value="0"></div>
+      </div>
+      <div class="platno-ram"><canvas id="nahled" aria-label="Horní řada: ideální plynulý obraz pruhů. Dolní řada: 64 pixelových sloupců po rozostření, difrakci a plošném průměrování pixelem."></canvas></div>
+      <p class="poznamka">Obě řady představují stejný výřez o&nbsp;šířce 64 pixelů senzoru, výrazně zvětšený. Dolní řada ukazuje jednotlivé sloupce; jejich výška je pouze pro čitelnost. Jas náhledu je normalizovaný, takže ztmavnutí při&nbsp;přiclonění ukazuje číselný údaj pod náhledem.</p>
+      <div class="udaje">
+        <div class="udaj"><span>Pixelů na jednu periodu</span><strong id="vzorky"></strong></div>
+        <div class="udaj"><span>Kontrast po optice a&nbsp;ploše pixelu</span><strong id="kontrast-model"></strong></div>
+        <div class="udaj"><span>Kontrast ve zobrazených 64 pixelech</span><strong id="kontrast-vyrez"></strong></div>
+        <div class="udaj"><span>Difrakční průměr bodu na senzoru</span><strong id="difrakce"></strong></div>
+        <div class="udaj"><span>Relativní osvětlení proti N = 4 při&nbsp;stejném zaostření</span><strong id="detail-svetlo"></strong></div>
+      </div>
+      <p class="stav" id="detail-stav" aria-live="polite"></p>
+      <p class="poznamka">Difrakce je rozšíření obrazu bodu způsobené vlnovou povahou světla. Model počítá s&nbsp;ideální kruhovou clonou, zeleným světlem 550&nbsp;nm a&nbsp;pixely vyplněnými celou plochou. Rozostření aproximuje Gaussovým rozptylem; nepočítá vady skutečného objektivu, šum, barvy ani pohyb zásilky. Kontrast před vzorkováním a&nbsp;kontrast omezeného pixelového výřezu jsou odlišné údaje.</p>
+      <button type="button" class="akce" id="detail-reset">Reset ukázky</button>
+      <h4>Co si zkuste</h4>
+      <ul class="sekce"><li>Zaostřete detail (p = p₀) a&nbsp;porovnejte A, B a&nbsp;C. Sledujte počet pixelů na periodu i&nbsp;kontrast.</li><li>Zkraťte periodu a&nbsp;měňte φ. Při&nbsp;méně než dvou pixelech na periodu se mohou objevit falešné širší pruhy – aliasing.</li><li>Při&nbsp;správném zaostření porovnejte N = 4 a&nbsp;N = 22. Proč se může jemný detail zhoršit, přestože geometrická hloubka ostrosti vzrostla?</li><li>Snižte kontrast předlohy. Pomůže více pixelů, když už objektiv pruhy téměř slil dohromady?</li></ul>
+    </div>
+  </section>
+
+  <section class="sekce">
+    <h2>3. Od požadavku na záběr k&nbsp;čitelnému detailu</h2>
+    <h3>3.1 Senzor má rozměry i&nbsp;počet pixelů</h3>
+    <p>Šířku snímané plochy senzoru značíme S&nbsp;[mm], počet sloupců nₓ a&nbsp;rozteč sousedních pixelů dₚ v&nbsp;milimetrech. Pro zdejší čtvercové pixely platí dₚ = S/nₓ. Senzory A&nbsp;a&nbsp;B mají stejný počet sloupců. B má menší rozteč pixelů, takže je jeho snímaná plocha užší. C má stejně jemné pixely jako B a&nbsp;díky většímu počtu sloupců pokryje širší oblast.</p>
+    <div class="tabulka-ram"><table class="tabulka"><caption>Snímané plochy senzorů v&nbsp;lekci (rozměry zaokrouhlené na setiny milimetru)</caption><thead><tr><th>Senzor</th><th>Rozměry [mm]</th><th>Rozlišení [px]</th><th>dₚ [µm]</th></tr></thead><tbody><tr><th>A</th><td>6,72 × 4,20</td><td>1920 × 1200</td><td>3,5</td></tr><tr><th>B</th><td>4,22 × 2,82</td><td>1920 × 1280</td><td>2,2</td></tr><tr><th>C</th><td>5,70 × 4,28</td><td>2592 × 1944</td><td>2,2</td></tr></tbody></table></div>
+    <p>Počet pixelů tedy neurčuje fyzické rozměry senzoru ani velikost zachycené oblasti. Osvětlení, šum a&nbsp;rychlost snímání jsou při&nbsp;skutečném výběru další samostatné požadavky.</p>
+
+    <h3>3.2 Čočková rovnice určuje zaostření</h3>
+    <p>Uvažujeme tenkou spojnou čočku ve vzduchu. Její střed leží na optické ose x. Světlo přichází zleva a&nbsp;kladný směr osy míří doprava. Vzdálenosti od zvoleného bodu jsou záporné doleva a&nbsp;kladné doprava. Výšky měříme od optické osy, kladně směrem nahoru. Všechny délky uvádíme v&nbsp;milimetrech.</p>
+    <h4>Gaussova zobrazovací rovnice</h4>
+    <p>Od středu čočky měříme vzdálenost p k&nbsp;předmětu a&nbsp;p′ k&nbsp;obrazu. Ze stejného místa měříme ohniskové vzdálenosti f k&nbsp;předmětovému ohnisku F a&nbsp;f′ k&nbsp;obrazovému ohnisku F′. U&nbsp;spojky ve vzduchu platí f = −f′ a&nbsp;f′ &gt; 0. Příčné zvětšení β je poměr výšky obrazu y′ k&nbsp;výšce předmětu y. Záporné β značí převrácený obraz.</p>
+    <div class="rovnice">1/p′ − 1/p = 1/f′
+β = y′/y = p′/p</div>
+    <h4>Newtonova zobrazovací rovnice</h4>
+    <p>V&nbsp;Newtonově rovnici značí x vzdálenost od předmětového ohniska F k&nbsp;předmětu a&nbsp;x′ vzdálenost od obrazového ohniska F′ k&nbsp;obrazu. Obě vzdálenosti měříme podél optické osy. Na schématu leží předmět nalevo od F a&nbsp;obraz napravo od F′, takže x &lt; 0 a&nbsp;x′ &gt; 0.</p>
+    <div class="rovnice">x · x′ = f · f′ = −(f′)²
+p = f + x, p′ = f′ + x′
+β = y′/y = −f/x = −x′/f′</div>
+    <figure class="rozbor-obrazek">
+      <svg class="schema" viewBox="0 0 760 270" role="img" aria-labelledby="cocka-nazev cocka-popis">
+        <title id="cocka-nazev">Gaussovy a Newtonovy vzdálenosti u tenké spojky</title>
+        <desc id="cocka-popis">Kladný směr optické osy x míří doprava. Tři paprsky od vrcholu předmětu se setkají na senzoru. Od středu tenké čočky vedou kóty p a f doleva k předmětu a ohnisku F, kóty p′ a f′ doprava k senzoru a ohnisku F′. Newtonova kóta x míří od F k předmětu, kóta x′ od F′ k senzoru. Výška předmětu y míří nahoru a výška převráceného obrazu y′ dolů.</desc>
+        <defs>
+          <marker id="cocka-sipka" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 L8 4 L0 8 Z" fill="var(--text)"/>
+          </marker>
+        </defs>
+        <path d="M44 110 H730" stroke="var(--text)" stroke-width="1.3" marker-end="url(#cocka-sipka)"/>
+        <text x="724" y="98">x</text>
+        <path d="M620 42 V163" stroke="var(--text-slaby)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <path d="M120 50 H420 L620 150" fill="none" stroke="var(--shluk-1)" stroke-width="2.3"/>
+        <path d="M120 50 L620 150" fill="none" stroke="var(--shluk-4)" stroke-width="2.3" stroke-dasharray="7 4"/>
+        <path d="M120 50 L420 150 H620" fill="none" stroke="var(--shluk-3)" stroke-width="2.3" stroke-dasharray="2 4"/>
+        <path d="M420 42 V169 M411 52 L420 42 L429 52 M411 159 L420 169 L429 159" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <g fill="none" stroke="var(--text)" stroke-width="2" marker-end="url(#cocka-sipka)">
+          <path d="M120 110 V50"/>
+          <path d="M620 110 V150"/>
+        </g>
+        <g fill="var(--text)">
+          <circle cx="300" cy="110" r="3"/><circle cx="420" cy="110" r="3"/><circle cx="540" cy="110" r="3"/>
+        </g>
+        <text x="120" y="29" text-anchor="middle">Předmět</text>
+        <text x="420" y="29" text-anchor="middle">Tenká čočka</text>
+        <text x="620" y="29" text-anchor="middle">Senzor</text>
+        <text x="300" y="132" text-anchor="middle">F</text>
+        <text x="432" y="132">Střed</text>
+        <text x="535" y="132" text-anchor="end">F′</text>
+        <text x="620" y="178" text-anchor="middle">Převrácený obraz</text>
+        <g fill="none" stroke="var(--text-slaby)" stroke-width="1" stroke-dasharray="3 3">
+          <path d="M80 50 H119 M80 110 H119 M621 110 H670 M621 150 H670"/>
+          <path d="M120 116 V240 M300 139 V206 M420 173 V240 M540 139 V206 M620 183 V240"/>
+        </g>
+        <g fill="none" stroke="var(--text)" stroke-width="1.3" marker-end="url(#cocka-sipka)">
+          <path d="M87 110 V50"/><path d="M663 110 V150"/>
+          <path d="M300 198 H120"/><path d="M540 198 H620"/>
+          <path d="M420 198 H300"/><path d="M420 198 H540"/>
+          <path d="M420 232 H120"/><path d="M420 232 H620"/>
+        </g>
+        <text x="76" y="85" text-anchor="end">y</text><text x="677" y="135">y′</text>
+        <text x="210" y="191" text-anchor="middle">x</text><text x="580" y="191" text-anchor="middle">x′</text>
+        <text x="360" y="191" text-anchor="middle">f</text><text x="480" y="191" text-anchor="middle">f′</text>
+        <text x="270" y="225" text-anchor="middle">p (−)</text><text x="520" y="225" text-anchor="middle">p′ (+)</text>
+      </svg>
+      <figcaption>Paprsek rovnoběžný s&nbsp;osou projde po lomu ohniskem F′. Paprsek mířící přes F za čočkou pokračuje rovnoběžně s&nbsp;osou. Paprsek středem tenké čočky pokračuje přímo. Vzdálenosti jsou zvolené tak, aby byla vidět obě ohniska i&nbsp;obraz.</figcaption>
+    </figure>
+    <p>Index ₀ označuje nastavení zaostření. Pro p₀ &lt; f vzniká skutečný převrácený obraz a&nbsp;senzor umístíme do vzdálenosti p₀′. Zorné pole W získáme ze šířky snímané plochy senzoru S a&nbsp;absolutní hodnoty zvětšení |β|.</p>
+    <div class="rovnice">p₀′ = (f′ · p₀)/(p₀ + f′)
+β = p₀′/p₀
+W = S/|β|</div>
+    <p>Pro senzor A nastavíme f′ = 16&nbsp;mm a&nbsp;vzdálenost předmětu |p₀| = 800&nbsp;mm. Předmět leží vlevo od čočky, proto do Gaussovy rovnice dosadíme p₀ = −800&nbsp;mm.</p>
+    <div class="rovnice">p₀′ = (16 · (−800))/(−800 + 16) ≈ 16,33&nbsp;mm
+β = p₀′/p₀ ≈ −0,0204
+W = 6,72 / |β| ≈ 329,3&nbsp;mm</div>
+    <p>V Newtonově zápisu je předmět o&nbsp;784&nbsp;mm vlevo od ohniska F. Obraz je přibližně 0,33&nbsp;mm vpravo od ohniska F′. Od čočky je tedy stejně daleko jako v&nbsp;Gaussově výpočtu.</p>
+    <div class="rovnice">x₀ = p₀ − f = −800 − (−16) = −784&nbsp;mm
+x₀′ = −(f′)²/x₀ = −(16²)/(−784) ≈ 0,33&nbsp;mm
+p₀′ = f′ + x₀′ ≈ 16,33&nbsp;mm</div>
+    <p>Balíček široký 300&nbsp;mm se vejde do záběru senzoru A. Při&nbsp;stejném nastavení objektivu zachytí senzor B šířku 207,0&nbsp;mm a&nbsp;senzor C šířku 279,4&nbsp;mm. U&nbsp;obou se část balíčku ořízne. Zvětšení je u&nbsp;všech tří stejné. Při změně p₀ se posune rovina ostrého obrazu p₀′.</p>
+
+    <h3>3.3 Clonové číslo a&nbsp;hloubka ostrosti</h3>
+    <p>Clonové číslo N je bez jednotky. D je průměr otvoru v&nbsp;modelu tenké čočky. Při&nbsp;f′ = 16&nbsp;mm má N = 4 otvor 4&nbsp;mm, kdežto N = 8 otvor 2&nbsp;mm. Plocha druhého otvoru je čtvrtinová; při&nbsp;jinak stejném nastavení dopadne na senzor přibližně čtvrtina světla.</p>
+    <div class="rovnice">N = f′/D
+D = f′/N
+E/E₄ = (4/N)²</div>
+    <p class="poznamka">Clona a&nbsp;světlo: <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/lens-iris-aperture-setting/">Edmund Optics – clonové číslo</a>.</p>
+    <p>E/E₄ je poměr osvětlení senzoru k&nbsp;hodnotě při&nbsp;N = 4 a&nbsp;stejném zaostření. Ztmavnutí lze vyrovnat delší expozicí, při&nbsp;pohybu však vzniká jiný druh neostrosti. Ten tato statická ukázka nepočítá.</p>
+    <p><strong>Hloubka ostrosti</strong> je rozsah vzdáleností předmětu, ve kterém je obraz ještě dostatečně ostrý pro daný požadavek. Neexistuje jedna univerzální hranice. Zde nejprve zvolíme geometrické kritérium: obraz bodu smí na senzoru vytvořit kroužek o&nbsp;průměru nejvýše cₗᵢₘ = 2dₚ.</p>
+    <p>Senzor zůstává v&nbsp;rovině p₀′. Pro bod v&nbsp;poloze p vznikne ostrý obraz v&nbsp;rovině p′. Pokud se roviny liší, v&nbsp;rovině senzoru se bod zobrazí jako rozptylový kroužek o&nbsp;průměru c.</p>
+    <div class="rovnice">p′ = (f′ · p)/(p + f′)
+c = D · |1 − p₀′/p′|
+cₗᵢₘ = 2dₚ</div>
+    <p>Přiclonění zmenšuje c, a&nbsp;proto zvětšuje geometrickou hloubku ostrosti. Menší pixel naopak zpřísní zde zvolenou hranici. To není vlastnost čísla megapixelů samotného, ale důsledek našeho požadavku na ostrost.</p>
+    <p class="poznamka">Podrobněji: <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/depth-of-field-and-depth-of-focus/">Edmund Optics – hloubka ostrosti</a>. Skutečná rozlišitelnost vyžaduje zároveň určit velikost detailu a&nbsp;jeho kontrast.</p>
+
+    <h3>3.4 Rozlišení potřebuje dost vzorků</h3>
+    <p>Jedna perioda T obsahuje světlý i&nbsp;tmavý pruh. V&nbsp;zaostřené rovině se na senzor promítne jako T′ = |β|T. Počet pixelů na periodu je k&nbsp;= T′/dₚ. Pro výchozí periodu 1&nbsp;mm:</p>
+    <div class="rovnice">T′ = 0,0204 · 1 ≈ 0,0204&nbsp;mm
+k&nbsp;= T′/dₚ ≈ 0,0204 / 0,0035 ≈ 5,83 pixelu na periodu</div>
+    <p>Pravidelný vzor musí být vzorkován alespoň dvěma pixely na periodu; na samotné hranici záleží také na poloze pruhů vůči&nbsp;pixelům. V&nbsp;praxi je potřeba rezerva. Při&nbsp;menším počtu vzorků mohou vzniknout falešné širší pruhy. Tento jev se nazývá <strong>aliasing</strong>. Posuvník&nbsp;φ mění polohu vzoru vůči&nbsp;pixelům o&nbsp;část periody, nikoli zaostření.</p>
+    <figure class="rozbor-obrazek" id="aliasing-obrazek"><svg class="schema" viewBox="0 0 760 430" role="img" aria-labelledby="aliasing-nazev aliasing-popis"><title id="aliasing-nazev">Aliasing: jemné a široké pruhy dávají stejné vzorky</title><desc id="aliasing-popis">Modrá křivka původního jemného vzoru a oranžová přerušovaná křivka falešného širokého vzoru procházejí stejnými černými vzorky. Pod grafem jsou oba pruhované vzory. Senzor s příliš řídkými vzorky je nedokáže rozlišit.</desc><defs><linearGradient id="aliasing-pruh-jas"><stop offset="0" stop-color="var(--text)" stop-opacity="1.0000"/><stop offset="0.0625" stop-color="var(--text)" stop-opacity="0.9619"/><stop offset="0.125" stop-color="var(--text)" stop-opacity="0.8536"/><stop offset="0.1875" stop-color="var(--text)" stop-opacity="0.6913"/><stop offset="0.25" stop-color="var(--text)" stop-opacity="0.5000"/><stop offset="0.3125" stop-color="var(--text)" stop-opacity="0.3087"/><stop offset="0.375" stop-color="var(--text)" stop-opacity="0.1464"/><stop offset="0.4375" stop-color="var(--text)" stop-opacity="0.0381"/><stop offset="0.5" stop-color="var(--text)" stop-opacity="0.0000"/><stop offset="0.5625" stop-color="var(--text)" stop-opacity="0.0381"/><stop offset="0.625" stop-color="var(--text)" stop-opacity="0.1464"/><stop offset="0.6875" stop-color="var(--text)" stop-opacity="0.3087"/><stop offset="0.75" stop-color="var(--text)" stop-opacity="0.5000"/><stop offset="0.8125" stop-color="var(--text)" stop-opacity="0.6913"/><stop offset="0.875" stop-color="var(--text)" stop-opacity="0.8536"/><stop offset="0.9375" stop-color="var(--text)" stop-opacity="0.9619"/><stop offset="1" stop-color="var(--text)" stop-opacity="1.0000"/></linearGradient><pattern id="aliasing-jemne" patternUnits="userSpaceOnUse" x="48" width="69.16666666666667" height="45"><rect width="69.16666666666667" height="45" fill="url(#aliasing-pruh-jas)"/></pattern><pattern id="aliasing-siroke" patternUnits="userSpaceOnUse" x="48" width="276.6666666666667" height="45"><rect width="276.6666666666667" height="45" fill="url(#aliasing-pruh-jas)"/></pattern></defs><text x="25" y="30">Stejné hodnoty ve vzorcích, jiný vzor mezi nimi</text><path d="M30 58 H65" stroke="var(--shluk-1)" stroke-width="3"/><text x="76" y="63">Původní jemný vzor</text><path d="M380 58 H415" stroke="var(--shluk-4)" stroke-width="3" stroke-dasharray="8 5"/><text x="426" y="63">Falešný širší vzor</text><path d="M48 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="48" y="230" text-anchor="middle">0</text><path d="M103.33333333333334 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="103.33333333333334" y="230" text-anchor="middle">1</text><path d="M158.66666666666669 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="158.66666666666669" y="230" text-anchor="middle">2</text><path d="M214 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="214" y="230" text-anchor="middle">3</text><path d="M269.33333333333337 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="269.33333333333337" y="230" text-anchor="middle">4</text><path d="M324.6666666666667 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="324.6666666666667" y="230" text-anchor="middle">5</text><path d="M380 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="380" y="230" text-anchor="middle">6</text><path d="M435.3333333333333 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="435.3333333333333" y="230" text-anchor="middle">7</text><path d="M490.6666666666667 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="490.6666666666667" y="230" text-anchor="middle">8</text><path d="M546 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="546" y="230" text-anchor="middle">9</text><path d="M601.3333333333334 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="601.3333333333334" y="230" text-anchor="middle">10</text><path d="M656.6666666666666 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="656.6666666666666" y="230" text-anchor="middle">11</text><path d="M712 88 V210" stroke="var(--ram)" stroke-dasharray="3 4"/><text x="712" y="230" text-anchor="middle">12</text><path d="M48.00 97.00 L49.38 97.42 L50.77 98.67 L52.15 100.72 L53.53 103.56 L54.92 107.12 L56.30 111.36 L57.68 116.22 L59.07 121.60 L60.45 127.43 L61.83 133.62 L63.22 140.07 L64.60 146.67 L65.98 153.33 L67.37 159.93 L68.75 166.38 L70.13 172.57 L71.52 178.40 L72.90 183.78 L74.28 188.64 L75.67 192.88 L77.05 196.44 L78.43 199.28 L79.82 201.33 L81.20 202.58 L82.58 203.00 L83.97 202.58 L85.35 201.33 L86.73 199.28 L88.12 196.44 L89.50 192.88 L90.88 188.64 L92.27 183.78 L93.65 178.40 L95.03 172.57 L96.42 166.38 L97.80 159.93 L99.18 153.33 L100.57 146.67 L101.95 140.07 L103.33 133.62 L104.72 127.43 L106.10 121.60 L107.48 116.22 L108.87 111.36 L110.25 107.12 L111.63 103.56 L113.02 100.72 L114.40 98.67 L115.78 97.42 L117.17 97.00 L118.55 97.42 L119.93 98.67 L121.32 100.72 L122.70 103.56 L124.08 107.12 L125.47 111.36 L126.85 116.22 L128.23 121.60 L129.62 127.43 L131.00 133.62 L132.38 140.07 L133.77 146.67 L135.15 153.33 L136.53 159.93 L137.92 166.38 L139.30 172.57 L140.68 178.40 L142.07 183.78 L143.45 188.64 L144.83 192.88 L146.22 196.44 L147.60 199.28 L148.98 201.33 L150.37 202.58 L151.75 203.00 L153.13 202.58 L154.52 201.33 L155.90 199.28 L157.28 196.44 L158.67 192.88 L160.05 188.64 L161.43 183.78 L162.82 178.40 L164.20 172.57 L165.58 166.38 L166.97 159.93 L168.35 153.33 L169.73 146.67 L171.12 140.07 L172.50 133.62 L173.88 127.43 L175.27 121.60 L176.65 116.22 L178.03 111.36 L179.42 107.12 L180.80 103.56 L182.18 100.72 L183.57 98.67 L184.95 97.42 L186.33 97.00 L187.72 97.42 L189.10 98.67 L190.48 100.72 L191.87 103.56 L193.25 107.12 L194.63 111.36 L196.02 116.22 L197.40 121.60 L198.78 127.43 L200.17 133.62 L201.55 140.07 L202.93 146.67 L204.32 153.33 L205.70 159.93 L207.08 166.38 L208.47 172.57 L209.85 178.40 L211.23 183.78 L212.62 188.64 L214.00 192.88 L215.38 196.44 L216.77 199.28 L218.15 201.33 L219.53 202.58 L220.92 203.00 L222.30 202.58 L223.68 201.33 L225.07 199.28 L226.45 196.44 L227.83 192.88 L229.22 188.64 L230.60 183.78 L231.98 178.40 L233.37 172.57 L234.75 166.38 L236.13 159.93 L237.52 153.33 L238.90 146.67 L240.28 140.07 L241.67 133.62 L243.05 127.43 L244.43 121.60 L245.82 116.22 L247.20 111.36 L248.58 107.12 L249.97 103.56 L251.35 100.72 L252.73 98.67 L254.12 97.42 L255.50 97.00 L256.88 97.42 L258.27 98.67 L259.65 100.72 L261.03 103.56 L262.42 107.12 L263.80 111.36 L265.18 116.22 L266.57 121.60 L267.95 127.43 L269.33 133.62 L270.72 140.07 L272.10 146.67 L273.48 153.33 L274.87 159.93 L276.25 166.38 L277.63 172.57 L279.02 178.40 L280.40 183.78 L281.78 188.64 L283.17 192.88 L284.55 196.44 L285.93 199.28 L287.32 201.33 L288.70 202.58 L290.08 203.00 L291.47 202.58 L292.85 201.33 L294.23 199.28 L295.62 196.44 L297.00 192.88 L298.38 188.64 L299.77 183.78 L301.15 178.40 L302.53 172.57 L303.92 166.38 L305.30 159.93 L306.68 153.33 L308.07 146.67 L309.45 140.07 L310.83 133.62 L312.22 127.43 L313.60 121.60 L314.98 116.22 L316.37 111.36 L317.75 107.12 L319.13 103.56 L320.52 100.72 L321.90 98.67 L323.28 97.42 L324.67 97.00 L326.05 97.42 L327.43 98.67 L328.82 100.72 L330.20 103.56 L331.58 107.12 L332.97 111.36 L334.35 116.22 L335.73 121.60 L337.12 127.43 L338.50 133.62 L339.88 140.07 L341.27 146.67 L342.65 153.33 L344.03 159.93 L345.42 166.38 L346.80 172.57 L348.18 178.40 L349.57 183.78 L350.95 188.64 L352.33 192.88 L353.72 196.44 L355.10 199.28 L356.48 201.33 L357.87 202.58 L359.25 203.00 L360.63 202.58 L362.02 201.33 L363.40 199.28 L364.78 196.44 L366.17 192.88 L367.55 188.64 L368.93 183.78 L370.32 178.40 L371.70 172.57 L373.08 166.38 L374.47 159.93 L375.85 153.33 L377.23 146.67 L378.62 140.07 L380.00 133.62 L381.38 127.43 L382.77 121.60 L384.15 116.22 L385.53 111.36 L386.92 107.12 L388.30 103.56 L389.68 100.72 L391.07 98.67 L392.45 97.42 L393.83 97.00 L395.22 97.42 L396.60 98.67 L397.98 100.72 L399.37 103.56 L400.75 107.12 L402.13 111.36 L403.52 116.22 L404.90 121.60 L406.28 127.43 L407.67 133.62 L409.05 140.07 L410.43 146.67 L411.82 153.33 L413.20 159.93 L414.58 166.38 L415.97 172.57 L417.35 178.40 L418.73 183.78 L420.12 188.64 L421.50 192.88 L422.88 196.44 L424.27 199.28 L425.65 201.33 L427.03 202.58 L428.42 203.00 L429.80 202.58 L431.18 201.33 L432.57 199.28 L433.95 196.44 L435.33 192.88 L436.72 188.64 L438.10 183.78 L439.48 178.40 L440.87 172.57 L442.25 166.38 L443.63 159.93 L445.02 153.33 L446.40 146.67 L447.78 140.07 L449.17 133.62 L450.55 127.43 L451.93 121.60 L453.32 116.22 L454.70 111.36 L456.08 107.12 L457.47 103.56 L458.85 100.72 L460.23 98.67 L461.62 97.42 L463.00 97.00 L464.38 97.42 L465.77 98.67 L467.15 100.72 L468.53 103.56 L469.92 107.12 L471.30 111.36 L472.68 116.22 L474.07 121.60 L475.45 127.43 L476.83 133.62 L478.22 140.07 L479.60 146.67 L480.98 153.33 L482.37 159.93 L483.75 166.38 L485.13 172.57 L486.52 178.40 L487.90 183.78 L489.28 188.64 L490.67 192.88 L492.05 196.44 L493.43 199.28 L494.82 201.33 L496.20 202.58 L497.58 203.00 L498.97 202.58 L500.35 201.33 L501.73 199.28 L503.12 196.44 L504.50 192.88 L505.88 188.64 L507.27 183.78 L508.65 178.40 L510.03 172.57 L511.42 166.38 L512.80 159.93 L514.18 153.33 L515.57 146.67 L516.95 140.07 L518.33 133.62 L519.72 127.43 L521.10 121.60 L522.48 116.22 L523.87 111.36 L525.25 107.12 L526.63 103.56 L528.02 100.72 L529.40 98.67 L530.78 97.42 L532.17 97.00 L533.55 97.42 L534.93 98.67 L536.32 100.72 L537.70 103.56 L539.08 107.12 L540.47 111.36 L541.85 116.22 L543.23 121.60 L544.62 127.43 L546.00 133.62 L547.38 140.07 L548.77 146.67 L550.15 153.33 L551.53 159.93 L552.92 166.38 L554.30 172.57 L555.68 178.40 L557.07 183.78 L558.45 188.64 L559.83 192.88 L561.22 196.44 L562.60 199.28 L563.98 201.33 L565.37 202.58 L566.75 203.00 L568.13 202.58 L569.52 201.33 L570.90 199.28 L572.28 196.44 L573.67 192.88 L575.05 188.64 L576.43 183.78 L577.82 178.40 L579.20 172.57 L580.58 166.38 L581.97 159.93 L583.35 153.33 L584.73 146.67 L586.12 140.07 L587.50 133.62 L588.88 127.43 L590.27 121.60 L591.65 116.22 L593.03 111.36 L594.42 107.12 L595.80 103.56 L597.18 100.72 L598.57 98.67 L599.95 97.42 L601.33 97.00 L602.72 97.42 L604.10 98.67 L605.48 100.72 L606.87 103.56 L608.25 107.12 L609.63 111.36 L611.02 116.22 L612.40 121.60 L613.78 127.43 L615.17 133.62 L616.55 140.07 L617.93 146.67 L619.32 153.33 L620.70 159.93 L622.08 166.38 L623.47 172.57 L624.85 178.40 L626.23 183.78 L627.62 188.64 L629.00 192.88 L630.38 196.44 L631.77 199.28 L633.15 201.33 L634.53 202.58 L635.92 203.00 L637.30 202.58 L638.68 201.33 L640.07 199.28 L641.45 196.44 L642.83 192.88 L644.22 188.64 L645.60 183.78 L646.98 178.40 L648.37 172.57 L649.75 166.38 L651.13 159.93 L652.52 153.33 L653.90 146.67 L655.28 140.07 L656.67 133.62 L658.05 127.43 L659.43 121.60 L660.82 116.22 L662.20 111.36 L663.58 107.12 L664.97 103.56 L666.35 100.72 L667.73 98.67 L669.12 97.42 L670.50 97.00 L671.88 97.42 L673.27 98.67 L674.65 100.72 L676.03 103.56 L677.42 107.12 L678.80 111.36 L680.18 116.22 L681.57 121.60 L682.95 127.43 L684.33 133.62 L685.72 140.07 L687.10 146.67 L688.48 153.33 L689.87 159.93 L691.25 166.38 L692.63 172.57 L694.02 178.40 L695.40 183.78 L696.78 188.64 L698.17 192.88 L699.55 196.44 L700.93 199.28 L702.32 201.33 L703.70 202.58 L705.08 203.00 L706.47 202.58 L707.85 201.33 L709.23 199.28 L710.62 196.44 L712.00 192.88" fill="none" stroke="var(--shluk-1)" stroke-width="2.5"/><path d="M48.00 97.00 L50.77 97.10 L53.53 97.42 L56.30 97.94 L59.07 98.67 L61.83 99.59 L64.60 100.72 L67.37 102.04 L70.13 103.56 L72.90 105.25 L75.67 107.12 L78.43 109.16 L81.20 111.36 L83.97 113.72 L86.73 116.22 L89.50 118.85 L92.27 121.60 L95.03 124.47 L97.80 127.43 L100.57 130.49 L103.33 133.62 L106.10 136.82 L108.87 140.07 L111.63 143.36 L114.40 146.67 L117.17 150.00 L119.93 153.33 L122.70 156.64 L125.47 159.93 L128.23 163.18 L131.00 166.38 L133.77 169.51 L136.53 172.57 L139.30 175.53 L142.07 178.40 L144.83 181.15 L147.60 183.78 L150.37 186.28 L153.13 188.64 L155.90 190.84 L158.67 192.88 L161.43 194.75 L164.20 196.44 L166.97 197.96 L169.73 199.28 L172.50 200.41 L175.27 201.33 L178.03 202.06 L180.80 202.58 L183.57 202.90 L186.33 203.00 L189.10 202.90 L191.87 202.58 L194.63 202.06 L197.40 201.33 L200.17 200.41 L202.93 199.28 L205.70 197.96 L208.47 196.44 L211.23 194.75 L214.00 192.88 L216.77 190.84 L219.53 188.64 L222.30 186.28 L225.07 183.78 L227.83 181.15 L230.60 178.40 L233.37 175.53 L236.13 172.57 L238.90 169.51 L241.67 166.38 L244.43 163.18 L247.20 159.93 L249.97 156.64 L252.73 153.33 L255.50 150.00 L258.27 146.67 L261.03 143.36 L263.80 140.07 L266.57 136.82 L269.33 133.62 L272.10 130.49 L274.87 127.43 L277.63 124.47 L280.40 121.60 L283.17 118.85 L285.93 116.22 L288.70 113.72 L291.47 111.36 L294.23 109.16 L297.00 107.12 L299.77 105.25 L302.53 103.56 L305.30 102.04 L308.07 100.72 L310.83 99.59 L313.60 98.67 L316.37 97.94 L319.13 97.42 L321.90 97.10 L324.67 97.00 L327.43 97.10 L330.20 97.42 L332.97 97.94 L335.73 98.67 L338.50 99.59 L341.27 100.72 L344.03 102.04 L346.80 103.56 L349.57 105.25 L352.33 107.12 L355.10 109.16 L357.87 111.36 L360.63 113.72 L363.40 116.22 L366.17 118.85 L368.93 121.60 L371.70 124.47 L374.47 127.43 L377.23 130.49 L380.00 133.62 L382.77 136.82 L385.53 140.07 L388.30 143.36 L391.07 146.67 L393.83 150.00 L396.60 153.33 L399.37 156.64 L402.13 159.93 L404.90 163.18 L407.67 166.38 L410.43 169.51 L413.20 172.57 L415.97 175.53 L418.73 178.40 L421.50 181.15 L424.27 183.78 L427.03 186.28 L429.80 188.64 L432.57 190.84 L435.33 192.88 L438.10 194.75 L440.87 196.44 L443.63 197.96 L446.40 199.28 L449.17 200.41 L451.93 201.33 L454.70 202.06 L457.47 202.58 L460.23 202.90 L463.00 203.00 L465.77 202.90 L468.53 202.58 L471.30 202.06 L474.07 201.33 L476.83 200.41 L479.60 199.28 L482.37 197.96 L485.13 196.44 L487.90 194.75 L490.67 192.88 L493.43 190.84 L496.20 188.64 L498.97 186.28 L501.73 183.78 L504.50 181.15 L507.27 178.40 L510.03 175.53 L512.80 172.57 L515.57 169.51 L518.33 166.38 L521.10 163.18 L523.87 159.93 L526.63 156.64 L529.40 153.33 L532.17 150.00 L534.93 146.67 L537.70 143.36 L540.47 140.07 L543.23 136.82 L546.00 133.62 L548.77 130.49 L551.53 127.43 L554.30 124.47 L557.07 121.60 L559.83 118.85 L562.60 116.22 L565.37 113.72 L568.13 111.36 L570.90 109.16 L573.67 107.12 L576.43 105.25 L579.20 103.56 L581.97 102.04 L584.73 100.72 L587.50 99.59 L590.27 98.67 L593.03 97.94 L595.80 97.42 L598.57 97.10 L601.33 97.00 L604.10 97.10 L606.87 97.42 L609.63 97.94 L612.40 98.67 L615.17 99.59 L617.93 100.72 L620.70 102.04 L623.47 103.56 L626.23 105.25 L629.00 107.12 L631.77 109.16 L634.53 111.36 L637.30 113.72 L640.07 116.22 L642.83 118.85 L645.60 121.60 L648.37 124.47 L651.13 127.43 L653.90 130.49 L656.67 133.62 L659.43 136.82 L662.20 140.07 L664.97 143.36 L667.73 146.67 L670.50 150.00 L673.27 153.33 L676.03 156.64 L678.80 159.93 L681.57 163.18 L684.33 166.38 L687.10 169.51 L689.87 172.57 L692.63 175.53 L695.40 178.40 L698.17 181.15 L700.93 183.78 L703.70 186.28 L706.47 188.64 L709.23 190.84 L712.00 192.88" fill="none" stroke="var(--shluk-4)" stroke-width="3" stroke-dasharray="8 5"/><circle cx="48" cy="97" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="103.33333333333334" cy="133.6220992981278" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="158.66666666666669" cy="192.87790070187222" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="214" cy="192.8779007018722" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="269.33333333333337" cy="133.62209929812775" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="324.6666666666667" cy="97" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="380" cy="133.62209929812784" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="435.3333333333333" cy="192.87790070187225" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="490.6666666666667" cy="192.87790070187216" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="546" cy="133.6220992981277" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="601.3333333333334" cy="97" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="656.6666666666666" cy="133.6220992981279" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><circle cx="712" cy="192.87790070187228" r="5" fill="var(--text)" stroke="var(--pozadi)" stroke-width="1.5"/><text x="48" y="258">Černé body: hodnoty v pravidelných místech vzorkování (0–12)</text><text x="48" y="291">Předloha: 1,25 pixelu na periodu – příliš jemné pruhy</text><rect x="48" y="303" width="664" height="40" fill="var(--pozadi)" stroke="var(--ram)"/><rect x="48" y="303" width="664" height="40" fill="url(#aliasing-jemne)"/><text x="48" y="374">Nerozlišitelná alternativa ve vzorcích: 5 pixelů na periodu</text><rect x="48" y="386" width="664" height="30" fill="var(--pozadi)" stroke="var(--ram)"/><rect x="48" y="386" width="664" height="30" fill="url(#aliasing-siroke)"/></svg><figcaption>Aliasing není jen ztráta kontrastu: jemný vzor může vypadat jako jiný, širší vzor. Kresba ukazuje ideální bodové vzorky bez rozostření a průměrování přes plochu pixelu; obě křivky mají v černých bodech stejné hodnoty. V interaktivní ukázce se navíc počítá i vliv optiky a plochy pixelu.</figcaption></figure>
+    <p class="poznamka">Souvislost záběru, velikosti detailu a&nbsp;počtu pixelů: <a href="https://www.ni.com/en/support/documentation/supplemental/18/calculating-camera-sensor-resolution-and-lens-focal-length.html">NI – výpočet rozlišení senzoru</a>.</p>
+
+    <h3>3.5 Kontrast rozhoduje, zda se pruhy odliší</h3>
+    <p>Pro periodický vzor používáme Michelsonův&nbsp;kontrast. Iₘₐₓ a&nbsp;Iₘᵢₙ jsou nejvyšší a&nbsp;nejnižší intenzita. Stejnoměrná šedá má C = 0; přechod mezi nulovou a&nbsp;nenulovou intenzitou může mít C = 1. Pro procenta výsledek vynásobíme stem.</p>
+    <div class="rovnice">C = (Iₘₐₓ − Iₘᵢₙ) / (Iₘₐₓ + Iₘᵢₙ)
+Iₘₐₓ = 0,9; Iₘᵢₙ = 0,1 ⇒ C = 0,8 = 80&nbsp;%</div>
+    <p>Rozostření i&nbsp;průměrování světla přes plochu pixelu snižují kontrast jemných pruhů. Počet pixelů může zůstat vysoký, přesto se pruhy téměř slijí. Kontrast ve výřezu navíc závisí na tom, kde do vzoru pixely dopadnou. Proto ukázka odděluje kontrast přenesený optikou a&nbsp;plochou pixelu od kontrastu naměřeného v&nbsp;konkrétních 64 sloupcích.</p>
+    <p class="poznamka">Definice a&nbsp;vztah k&nbsp;rozlišení: <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/contrast/">Edmund Optics – kontrast</a>.</p>
+    <p>Další omezení přidává <strong>difrakce</strong>: i&nbsp;ideální objektiv vytváří z&nbsp;bodu plošku. Při&nbsp;příliš vysokém N se zvětšuje, ačkoli geometrické rozostření klesá. V&nbsp;ukázce má světlo vlnovou délku λ = 0,00055&nbsp;mm. Průměr difrakčního obrazce k&nbsp;prvnímu tmavému kruhu odhadujeme jako dₐ = 2,44λNₑ, kde Nₑ = N(1 + |β|) zahrnuje konečnou zaostřovací vzdálenost.</p>
+    <figure class="rozbor-obrazek" id="difrakce-obrazek">
+      <svg class="schema" viewBox="0 0 760 485" role="img" aria-labelledby="difrakce-nazev difrakce-popis">
+        <title id="difrakce-nazev">Difrakce zvětšuje obraz bodu při přiclonění</title>
+        <desc id="difrakce-popis">Obraz stejného bodu při clonových číslech 4 a 22 ve stejném prostorovém měřítku. Při clonovém čísle 22 je středová ploška 5,5krát širší. Graf pod obrázky ukazuje intenzitu podél řezu středem, u obou křivek s maximem 1.</desc>
+        <defs>
+          <radialGradient id="difrakce-prstence-4" gradientUnits="userSpaceOnUse" cx="215" cy="150" r="120"/>
+          <radialGradient id="difrakce-prstence-22" gradientUnits="userSpaceOnUse" cx="545" cy="150" r="120"/>
+        </defs>
+        <text x="25" y="30">I správně zaostřený bod má konečnou velikost</text>
+        <text x="215" y="54" text-anchor="middle">N = 4</text>
+        <text x="545" y="54" text-anchor="middle">N = 22</text>
+        <rect x="130" y="65" width="170" height="170" rx="3" fill="var(--text)"/>
+        <rect x="130" y="65" width="170" height="170" rx="3" fill="url(#difrakce-prstence-4)"/>
+        <path id="difrakce-meritko-4" fill="none" stroke="var(--text)" stroke-width="1.5"/>
+        <text id="difrakce-prumer-4" x="215" y="278" text-anchor="middle"></text>
+        <rect x="460" y="65" width="170" height="170" rx="3" fill="var(--text)"/>
+        <rect x="460" y="65" width="170" height="170" rx="3" fill="url(#difrakce-prstence-22)"/>
+        <path id="difrakce-meritko-22" fill="none" stroke="var(--text)" stroke-width="1.5"/>
+        <text id="difrakce-prumer-22" x="545" y="278" text-anchor="middle"></text>
+        <text x="50" y="308">Relativní intenzita</text>
+        <path d="M50 329 H710 M50 377 H710 M380 329 V425" fill="none" stroke="var(--ram)" stroke-dasharray="4 4"/>
+        <path d="M50 329 V425 H710" fill="none" stroke="var(--text-slaby)" stroke-width="1.5"/>
+        <text x="40" y="334" text-anchor="end">1</text>
+        <text x="40" y="382" text-anchor="end">0,5</text>
+        <text x="40" y="430" text-anchor="end">0</text>
+        <path id="difrakce-profil-4" fill="none" stroke="var(--shluk-1)" stroke-width="2.4"/>
+        <path id="difrakce-profil-22" fill="none" stroke="var(--shluk-4)" stroke-width="2.4" stroke-dasharray="8 5"/>
+        <text x="50" y="447" text-anchor="middle">−40</text>
+        <text x="215" y="447" text-anchor="middle">−20</text>
+        <text x="380" y="447" text-anchor="middle">0</text>
+        <text x="545" y="447" text-anchor="middle">20</text>
+        <text x="710" y="447" text-anchor="middle">40</text>
+        <text x="710" y="470" text-anchor="end">Poloha na senzoru [µm]</text>
+        <path d="M440 302 H470" stroke="var(--shluk-1)" stroke-width="2.4"/>
+        <text x="480" y="308">N = 4</text>
+        <path d="M570 302 H600" stroke="var(--shluk-4)" stroke-width="2.4" stroke-dasharray="8 5"/>
+        <text x="610" y="308">N = 22</text>
+      </svg>
+      <figcaption>Difrakční obraz bodu (Airyho obrazec) má světlý střed a&nbsp;slabé prstence. Oba náhledy mají stejné prostorové měřítko a&nbsp;jasově zvýrazněné prstence. Graf ukazuje relativní intenzitu bez tohoto zvýraznění. Pro zelené světlo o&nbsp;vlnové délce 550&nbsp;nm, f′ = 16&nbsp;mm a&nbsp;|p₀| = 800&nbsp;mm je při N = 22 průměr středu k&nbsp;prvnímu tmavému prstenci 5,5krát větší než při N = 4. Obě křivky mají maximum 1. Úbytek světla při přiclonění ukazuje interaktivní část 2.3.</figcaption>
+    </figure>
+    <p class="poznamka">Vlnové omezení: <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/limitations-on-resolution-and-contrast-the-airy-disk/">Edmund Optics – difrakce a&nbsp;Airyho obrazec</a>. Přenos kontrastu podle jemnosti detailu se popisuje <a href="https://www.edmundoptics.com/knowledge-center/application-notes/imaging/modulation-transfer-function-mtf-and-mtf-curves/">modulační přenosovou funkcí (MTF)</a>; ukázka kombinuje ideální difrakční přenos s&nbsp;přibližným modelem rozostření.</p>
+
+    <div class="pointa">
+      <h2>Proč je to těžké</h2>
+      <p>Delší ohnisko věnuje detailu více pixelů, ale může oříznout balíček. Větší senzor rozšíří záběr, přesto při&nbsp;stejném počtu pixelů rozdělí stejný detail mezi méně vzorků. Více pixelů na stejné ploše pomůže jen tehdy, když objektiv přenese dost kontrastu.</p>
+      <p>Přiclonění zlepší geometrickou hloubku ostrosti, ale ubere světlo a&nbsp;při&nbsp;silném přiclonění omezí jemné detaily difrakcí. Požadavky na celý záběr, malé pruhy a&nbsp;různě vysoké zásilky se proto musí posuzovat společně.</p>
+      <p>Skutečný výběr pokračuje měřením na testovacím obrazci ve všech potřebných vzdálenostech. Je třeba ověřit i&nbsp;okraje obrazu, osvětlení, šum a&nbsp;pohybové rozmazání.</p>
+    </div>
+  </section>
+  <section class="sekce" aria-labelledby="kde-se-to-uci">
+    <h2 id="kde-se-to-uci">4. Kde se to učí</h2>
+    <p>Na Fakultě strojní ČVUT se témata z&nbsp;lekce probírají ve třech předmětech.</p>
+    <div class="predmety-grid">
+      <article class="predmet">
+        <h3>Automatizace pro průmyslovou praxi</h3>
+        <p>Jak se v&nbsp;průmyslu používají senzory, roboty a&nbsp;řídicí systémy. Na příklad s&nbsp;balíčkem navazuje strojové vidění, při němž počítač vyhodnocuje obraz z&nbsp;kamery.</p>
+        <p class="predmet-odkaz"><a href="https://bilakniha.cvut.cz/cs/predmet5899506.html" aria-label="Sylabus (2371110) – Automatizace pro průmyslovou praxi">Sylabus (2371110)</a></p>
+      </article>
+      <article class="predmet">
+        <h3>Konstrukce optomechanických přístrojů</h3>
+        <p>Jak optika a&nbsp;mechanické části spolupracují v&nbsp;přístrojích pro průmysl i&nbsp;medicínu. Na cvičeních studenti zkoumají, jak konkrétní přístroje fungují a&nbsp;jak jsou postavené. Mezi příklady patří mikroskopy a&nbsp;kamery, které zaznamenávají obraz v&nbsp;mnoha pásmech vlnových délek.</p>
+        <p class="predmet-odkaz"><a href="https://bilakniha.cvut.cz/cs/predmet1908706.html" aria-label="Sylabus (2361006) – Konstrukce optomechanických přístrojů">Sylabus (2361006)</a></p>
+      </article>
+      <article class="predmet">
+        <h3>Technická optika</h3>
+        <p>Jak čočky a&nbsp;jejich soustavy vytvářejí obraz, jak se počítá zvětšení a&nbsp;proč vznikají optické vady. V&nbsp;laboratoři se měří například ohnisková vzdálenost čočky a&nbsp;rozlišovací schopnost optické soustavy.</p>
+        <p class="predmet-odkaz"><a href="https://bilakniha.cvut.cz/cs/predmet5774106.html" aria-label="Sylabus (2362504) – Technická optika">Sylabus (2362504)</a></p>
+      </article>
+    </div>
+  </section>
+  <p class="paticka"><a href="../index.html">← Zpět na rozcestník</a></p>
+</main>
+<script src="../assets/js/spolecne.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const SENZORY = [
+    {nx:1920,ny:1200,roztecUm:3.5},
+    {nx:1920,ny:1280,roztecUm:2.2},
+    {nx:2592,ny:1944,roztecUm:2.2}
+  ];
+  const VYCHOZI = {senzor:0,f:16,a0:800,a:800,clona:4,velikost:1,perioda:1,kontrast:.8,faze:0};
+  const VLNOVA_DELKA_MM = .00055;
+  const ZABER = {...VYCHOZI}, OSTROST = {...VYCHOZI}, DETAIL = {...VYCHOZI};
+  function optika({senzor: indexSenzoru, f: fPrim, a0, a, clona, perioda, kontrast, faze}) {
+    const senzor = SENZORY[indexSenzoru];
+    const p0 = -a0, pPredmet = -a;
+    const p0Obraz = fPrim*p0/(p0+fPrim);
+    const beta = p0Obraz/p0, velikostBeta = Math.abs(beta);
+    const pixel = senzor.roztecUm/1000, W = senzor.nx*pixel/velikostBeta, H = senzor.ny*pixel/velikostBeta, D = fPrim/clona;
+    const c = D*p0Obraz*Math.abs(1/pPredmet - 1/p0), limit = 2*pixel;
+    const odchylka = limit/(D*p0Obraz);
+    const blizko = 1/(1/a0 + odchylka);
+    const daleko = 1/a0 > odchylka ? 1/(1/a0 - odchylka) : Infinity;
+    // Při posunu předmětu zůstává senzor v rovině p₀′. Velikost obrazu určuje p₀′/|p|.
+    const meritko = p0Obraz/a, periodaObrazu = meritko*perioda, vzorky = periodaObrazu/pixel;
+    const frekvence = 1/periodaObrazu, efektivniN = clona*(1+velikostBeta);
+    const q = VLNOVA_DELKA_MM*efektivniN*frekvence;
+    const mtfDif = q>=1 ? 0 : 2/Math.PI*(Math.acos(q)-q*Math.sqrt(1-q*q));
+    // Gaussova aproximace geometrického kroužku se stejným rozptylem v jedné ose.
+    const mtfDef = Math.exp(-2*Math.PI*Math.PI*Math.pow(c/4*frekvence,2));
+    const u = Math.PI*pixel*frekvence, mtfPixel = Math.sin(u)/u;
+    const amplituda = kontrast*mtfDif*mtfDef*mtfPixel;
+    const hodnoty = Array.from({length:64},(_,j)=>.5*(1+amplituda*Math.cos(2*Math.PI*((j-31.5)/vzorky+faze))));
+    const max = Math.max(...hodnoty), min = Math.min(...hodnoty);
+    return {p0Obraz,velikostBeta,meritko,pixel,W,H,D,c,limit,blizko,daleko,vzorky,frekvence,efektivniN,amplituda,hodnoty,
+      kontrastModel:Math.abs(amplituda),kontrastVyrez:(max-min)/(max+min),
+      airy:2.44*VLNOVA_DELKA_MM*efektivniN, svetlo:Math.pow(4/clona,2)};
+  }
+
+  const el = id => document.getElementById(id);
+  const fmt = (v,n=2) => v.toLocaleString('cs-CZ',{maximumFractionDigits:n});
+  function vykresliDifrakci() {
+    const pocetUzlu = 128;
+    const uzly = Array.from({length:pocetUzlu}, (_, i) => {
+      const uhel = Math.PI*(i+.5)/pocetUzlu;
+      return {poloha:Math.cos(uhel), vaha:2*Math.sin(uhel)**2/pocetUzlu};
+    });
+    function intenzita(z) {
+      // Středové pravidlo pro amplitudu přenosu kruhové clony 2·J₁(z)/z.
+      if (z === 0) return 1;
+      let amplituda = 0;
+      for (const {poloha, vaha} of uzly) amplituda += vaha*Math.cos(z*poloha);
+      return amplituda**2;
+    }
+
+    const polovinaOsyUm = 40, pocetKroku = 400;
+    const meritkoNahledu = 3; // jednotky SVG na mikrometr v obou náhledech
+    const svgNS = 'http://www.w3.org/2000/svg';
+    for (const clona of [4, 22]) {
+      const obraz = optika({...VYCHOZI, clona});
+      const meritkoArgumentu = Math.PI/(VLNOVA_DELKA_MM*1000*obraz.efektivniN);
+      const prstence = el('difrakce-prstence-'+clona);
+      prstence.setAttribute('r', polovinaOsyUm*meritkoNahledu);
+      const vzorky = Array.from({length:pocetKroku+1}, (_, i) => {
+        const podil = i/pocetKroku;
+        const jas = intenzita(podil*polovinaOsyUm*meritkoArgumentu);
+        const stop = document.createElementNS(svgNS, 'stop');
+        stop.setAttribute('offset', podil);
+        stop.setAttribute('stop-color', 'var(--pozadi)');
+        stop.setAttribute('stop-opacity', Math.sqrt(jas).toFixed(5));
+        prstence.append(stop);
+        return jas;
+      });
+
+      const cesta = [];
+      for (let i=-pocetKroku; i<=pocetKroku; i++) {
+        const x = 380+330*i/pocetKroku;
+        const y = 425-96*vzorky[Math.abs(i)];
+        cesta.push(x.toFixed(2)+' '+y.toFixed(2));
+      }
+      el('difrakce-profil-'+clona).setAttribute('d', 'M'+cesta.join(' L'));
+
+      const stred = Number(prstence.getAttribute('cx'));
+      const prumerUm = obraz.airy*1000;
+      const polomerNahledu = prumerUm*meritkoNahledu/2;
+      const levy = stred-polomerNahledu, pravy = stred+polomerNahledu;
+      el('difrakce-meritko-'+clona).setAttribute('d', `M${levy} 249 H${pravy} M${levy} 244 V254 M${pravy} 244 V254`);
+      el('difrakce-prumer-'+clona).textContent = 'dₐ ≈ '+fmt(prumerUm)+' µm';
+    }
+  }
+  let stav;
+  const barvy = () => {
+    const css = getComputedStyle(document.documentElement);
+    return {pozadi:css.getPropertyValue('--pozadi').trim(),text:css.getPropertyValue('--text').trim(),ram:css.getPropertyValue('--ram').trim()};
+  };
+  const plocha = Kurz.platno(el('nahled'), kresli);
+  function obnovZaber() {
+    const v=optika(ZABER);
+    el('fov').textContent=fmt(v.W,1)+' × '+fmt(v.H,1)+' mm';
+    el('zvetseni').textContent=fmt(v.velikostBeta,4)+'×';
+    el('obraz').textContent=fmt(v.p0Obraz,3)+' mm';
+    el('pixel').textContent=fmt(v.pixel*1000)+' µm';
+    const sirka=Math.min(720,v.W*.8);
+    el('zaber').setAttribute('x',380-sirka/2);el('zaber').setAttribute('width',sirka);
+    el('zaber-popis').textContent='W = '+fmt(v.W,1)+' mm'+(v.W>900?' (hranice záběru mimo kresbu)':'');
+    el('zaber-stav').textContent=v.W>=300?'Celý balíček o šířce 300 mm se v zaostřené rovině vejde.':'Záběr je užší než 300 mm; část balíčku bude oříznutá.';
+  }
+  function obnovOstrost() {
+    const P=OSTROST, v=optika(P);
+    const meritkoOsy = 680/1600;
+    const x=a=>40+(Math.max(400,Math.min(2000,a))-400)*meritkoOsy;
+    const polohaDetailu = x(P.a);
+    const polomerDetailu = P.velikost*meritkoOsy/2;
+    const obrazDetailu = P.velikost*v.meritko;
+    el('dof-pas').setAttribute('x',x(v.blizko));el('dof-pas').setAttribute('width',Math.max(0,x(v.daleko)-x(v.blizko)));
+    el('dof-fokus').setAttribute('d','M'+x(P.a0)+' 43 V107');
+    el('dof-detail').setAttribute('cx',polohaDetailu);
+    el('dof-detail').setAttribute('r',polomerDetailu);
+    el('dof-ukazatel').setAttribute('transform','translate('+polohaDetailu+' '+(77-polomerDetailu)+')');
+    el('dof').textContent=fmt(v.blizko,1)+' až '+(Number.isFinite(v.daleko)?fmt(v.daleko,1)+' mm':'∞');
+    el('otvor').textContent=fmt(v.D,2)+' mm';
+    el('ostrost-obraz-detailu').textContent=fmt(obrazDetailu*1000)+' µm ('+fmt(obrazDetailu/v.pixel)+' px)';
+    el('rozostreni').textContent=fmt(v.c*1000,2)+' µm ('+fmt(v.c/v.pixel,2)+' px)';
+    el('svetlo').textContent=fmt(v.svetlo*100,1)+' %';
+    el('ostrost-stav').textContent=v.c<=v.limit+1e-12?'Detail splňuje geometrické kritérium c ≤ 2dₚ. Kontrast jemných pruhů ověřte v následující ukázce.':'Detail je mimo geometrickou hloubku ostrosti: c > 2dₚ.';
+  }
+  function obnovDetail() {
+    stav=optika(DETAIL);const v=stav;
+    el('vzorky').textContent=fmt(v.vzorky,2)+' px / periodu';
+    el('kontrast-model').textContent=fmt(v.kontrastModel*100,1)+' %';
+    el('kontrast-vyrez').textContent=fmt(v.kontrastVyrez*100,1)+' %';
+    el('difrakce').textContent=fmt(v.airy*1000,2)+' µm';
+    el('detail-stav').textContent=v.vzorky<=2?'Na periodu připadá nejvýše 2 px. Vzor může záviset na poloze a vykazovat falešné pruhy; vysoký kontrast výřezu sám nestačí.'
+      :v.kontrastModel<.2?'Vzorků je dost, ale modelový kontrast je pod 20 %. Pruhy mohou být obtížně rozlišitelné; 20 % je zde pouze orientační hranice.'
+      :'Model má více než 2 px na periodu a alespoň 20 % kontrastu. Zda to stačí pro skutečnou úlohu, je potřeba ověřit měřením.';
+    el('detail-svetlo').textContent=fmt(v.svetlo*100,1)+' %';
+    kresli();
+  }
+  function kresli() {
+    if(!stav||!plocha.sirka||!plocha.vyska)return;
+    const c=plocha.ctx,w=plocha.sirka,h=plocha.vyska,col=barvy(),v=stav;
+    c.clearRect(0,0,w,h);c.fillStyle=col.pozadi;c.fillRect(0,0,w,h);
+    c.fillStyle=col.text;c.font='14px Segoe UI';c.fillText('Předloha – plynulý obraz',12,22);
+    const top=34,row=Math.max(24,(h-100)/2),left=12,right=w-12;
+    for(let x=left;x<right;x++) {
+      const j=(x-left)/(right-left)*64-32;
+      const value=.5*(1+DETAIL.kontrast*Math.cos(2*Math.PI*(j/v.vzorky+DETAIL.faze)));
+      const g=Math.round(255*value);c.fillStyle='rgb('+g+','+g+','+g+')';c.fillRect(x,top,1,row);
+    }
+    const y2=top+row+40;
+    c.fillStyle=col.text;c.fillText('Obraz – 64 sloupců senzoru',12,y2-12);
+    v.hodnoty.forEach((value,j)=>{
+      const g=Math.round(255*value),a=left+j/64*(right-left),b=left+(j+1)/64*(right-left);
+      c.fillStyle='rgb('+g+','+g+','+g+')';c.fillRect(a,y2,Math.ceil(b-a),row);
+    });
+  }
+  // Each demonstration owns its inputs, pending render and reset.
+  function ovladani(prefix, hodnoty, klice, obnov) {
+    let snimek=null;
+    function popisky() {
+      klice.forEach(klic=>{
+        const vystup=el(prefix+klic+'-hodnota');
+        if(!vystup)return;
+        const v=hodnoty[klic];
+        vystup.textContent=klic==='kontrast'?fmt(v*100,0)+' %'
+          :klic==='faze'?fmt(v)+' periody':fmt(v)+' mm';
+      });
+    }
+    function naplanuj() {
+      if(snimek!==null)return;
+      snimek=requestAnimationFrame(()=>{snimek=null;obnov();});
+    }
+    klice.forEach(klic=>{
+      const vstup=el(prefix+klic);
+      vstup.addEventListener(vstup.tagName==='SELECT'?'change':'input',()=>{
+        hodnoty[klic]=Number(vstup.value);popisky();naplanuj();
+      });
+    });
+    const resetId=prefix?prefix+'reset':'zaber-reset';
+    el(resetId).addEventListener('click',()=>{
+      if(snimek!==null){cancelAnimationFrame(snimek);snimek=null;}
+      Object.assign(hodnoty,VYCHOZI);
+      klice.forEach(klic=>{el(prefix+klic).value=hodnoty[klic];});
+      popisky();obnov();
+    });
+    popisky();obnov();
+  }
+  ovladani('',ZABER,['senzor','f','a0'],obnovZaber);
+  ovladani('ostrost-',OSTROST,['senzor','f','a0','a','clona','velikost'],obnovOstrost);
+  ovladani('detail-',DETAIL,['senzor','f','a0','a','clona','perioda','kontrast','faze'],obnovDetail);
+  vykresliDifrakci();
+})();
+</script>
+</body>
+</html>
