@@ -100,7 +100,7 @@ window.LEKCE = [
     okruh: 'mechanika'
   },
   {
-    nazev: 'Lekce 13 — Kamery pro sledování zásilek',
+    nazev: 'Lekce 10 — Kamery pro sledování zásilek',
     popis: 'Vyzkoušejte si návrh kamery pro sledování vaší zásilky a detailů na ní',
     soubor: 'ulohy/12-kamery-pro-sledovani2.html',
     verejna: false,
@@ -108,7 +108,7 @@ window.LEKCE = [
     okruh: 'optika'
   },
   {
-    nazev: 'Lekce 14 — Triangulace a optické brány',
+    nazev: 'Lekce 11 — Triangulace a optické brány',
     popis: 'Vyzkoušejte si aplikace optických elementů pro měření rozměrů a rychlosti zásilky',
     soubor: 'ulohy/13-triangulace-opticke-brany.html',
     verejna: false,
