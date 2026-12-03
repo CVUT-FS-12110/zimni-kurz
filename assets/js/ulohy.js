@@ -84,19 +84,19 @@ window.LEKCE = [
     okruh: 'měření'
   },
   {
-    nazev: 'Lekce 9 — Doprava pomocí skluzavky',
-    popis: 'Dimenzujte rozměry a charakteristické vlastnosti skluzavky, aby jste doručili balíček do žádané pozice',
-    soubor: 'ulohy/11-skluzavka2.html',
-    verejna: true,
-    tema: 'Skluzavka jako dopravník',
-    okruh: 'mechanika'
-  },
-  {
     nazev: 'Lekce 8 — Převodovky a pásový dopravník',
     popis: 'Vyzkoušejte si integraci převodovek do systémů s požadavkem na moment a minimální rychlost balíčku na páse',
     soubor: 'ulohy/14-pohon-dopravniku3.html',
     verejna: true,
     tema: 'Pohon dopravníku',
+    okruh: 'mechanika'
+  },
+  {
+    nazev: 'Lekce 9 — Doprava pomocí skluzavky',
+    popis: 'Dimenzujte rozměry a charakteristické vlastnosti skluzavky, aby jste doručili balíček do žádané pozice',
+    soubor: 'ulohy/11-skluzavka2.html',
+    verejna: true,
+    tema: 'Skluzavka jako dopravník',
     okruh: 'mechanika'
   },
   {
