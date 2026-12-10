@@ -103,7 +103,7 @@ window.LEKCE = [
     nazev: 'Lekce 10 — Kamery pro sledování zásilek',
     popis: 'Vyzkoušejte si návrh kamery pro sledování vaší zásilky a detailů na ní',
     soubor: 'ulohy/12-kamery-pro-sledovani2.html',
-    verejna: false,
+    verejna: true,
     tema: 'Kamery pro sledování zásilek',
     okruh: 'optika'
   },
