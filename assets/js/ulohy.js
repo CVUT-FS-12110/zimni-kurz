@@ -111,7 +111,7 @@ window.LEKCE = [
     nazev: 'Lekce 11 — Triangulace a optické brány',
     popis: 'Vyzkoušejte si aplikace optických elementů pro měření rozměrů a rychlosti zásilky',
     soubor: 'ulohy/13-triangulace-opticke-brany.html',
-    verejna: false,
+    verejna: true,
     tema: 'Triangulace a optické brány',
     okruh: 'optika'
   },
